@@ -26,7 +26,7 @@ Items to complete before considering the project done.
 
 - [x] **Redis** — Redis-backed night timers + session token cache
 - [x] **Health checks** — `/health` (Postgres + Redis detail; Redis down = Degraded since sessions fall back to the DB) and `/health/live` (process liveness)
-- [ ] **Rate limiting** — ASP.NET Core built-in `AddRateLimiter`; apply to auth + lobby creation endpoints; ~1 hour
+- [x] **Rate limiting** — ASP.NET Core built-in `AddRateLimiter`; per-IP fixed-window buckets for OAuth, guest sessions, lobby create/join and a general cap; `/health` exempt; 429 + `Retry-After`
 
 ---
 

@@ -1,5 +1,6 @@
 using Api.Data;
 using Api.Health;
+using Api.RateLimiting;
 using Api.Repositories;
 using Api.Services;
 using MafiaOnline.Api.Hubs;
@@ -83,6 +84,9 @@ namespace Api
                 builder.Services.Configure<ForwardedHeadersOptions>(options =>
                 {
                     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                    // Behind Railway's proxy: trust its X-Forwarded-* so rate limiting sees real client IPs.
+                    options.KnownNetworks.Clear();
+                    options.KnownProxies.Clear();
                 });
 
                 builder.Services.AddScoped(sp =>
@@ -227,6 +231,8 @@ namespace Api
                     .AddDbContextCheck<MafiaDbContext>("postgres", failureStatus: HealthStatus.Unhealthy)
                     .AddCheck<RedisHealthCheck>("redis", failureStatus: HealthStatus.Degraded);
 
+                builder.Services.AddMafiaRateLimiting();
+
                 var app = builder.Build();
 
                 using (var scope = app.Services.CreateScope())
@@ -248,6 +254,7 @@ namespace Api
 
                 app.UseHttpsRedirection();
                 app.UseForwardedHeaders();
+                app.UseRateLimiter();
                 app.UseAuthentication();
                 app.UseAuthorization();
                 app.UseMiddleware<SessionMiddleware>();
