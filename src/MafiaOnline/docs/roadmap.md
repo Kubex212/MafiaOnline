@@ -33,4 +33,4 @@ Items to complete before considering the project done.
 ## Tier 3 — Advanced (if time allows)
 
 - [ ] **OpenTelemetry traces** — `opentelemetry-dotnet` with ASP.NET Core instrumentation, export to Jaeger or OTLP console
-- [ ] **Integration tests** — Testcontainers for .NET spinning up a real Postgres; exercise the full lobby lifecycle end-to-end
+- [x] **Integration tests** — Testcontainers (Postgres + Redis) + `WebApplicationFactory`; night timer lifecycle incl. restart recovery, Redis outage fallback, session cache, health, rate limiting

@@ -169,4 +169,17 @@ Register these with your Discord application and Google OAuth client (Docker Com
 dotnet test src/MafiaOnline/MafiaOnline.sln
 ```
 
-Covers the night resolver (kills, protection, traps, clue reversal), individual role abilities, and lobby JSON serialisation round-trips.
+**Unit tests** cover the night resolver (kills, protection, traps, clue reversal), individual role abilities, and lobby JSON serialisation round-trips.
+
+**Integration tests** boot the real API against throwaway Postgres and Redis containers ([Testcontainers](https://dotnet.testcontainers.org/)) and drive it over HTTP. They cover:
+
+- a night being resolved by the Redis timer when nobody acts, and the timer being cancelled when everyone acts early
+- a night whose timer expired while the app was down being resolved after a restart
+- sessions still working from Postgres when Redis goes down, and `/health` reporting `Degraded`
+- session caching, health endpoints and rate limiting (429 + `Retry-After`)
+
+They need Docker running and take about a minute. To run only the fast unit tests:
+
+```bash
+dotnet test src/MafiaOnline/MafiaOnline.sln --filter "Category!=Integration"
+```
